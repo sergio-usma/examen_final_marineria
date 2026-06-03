@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuestionario de Marinería</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Share+Tech+Mono&family=Exo+2:wght@300;400;600&display=swap');
+
+  :root {
+    --bg: #0a0d12;
+    --surface: #111720;
+    --card: #161e2b;
+    --border: #1e3a5f;
+    --accent: #00c8ff;
+    --accent2: #0077b6;
+    --correct: #00e676;
+    --wrong: #ff4757;
+    --text: #cdd6f4;
+    --muted: #6e7d9a;
+    --gold: #ffd700;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(0,120,200,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(0,200,255,0.05) 0%, transparent 50%);
+  }
+
+  header {
+    background: linear-gradient(135deg, #0d1520 0%, #112035 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 24px 20px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .header-icon {
+    font-size: 2.5rem;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 12px rgba(0,200,255,0.5));
+  }
+
+  h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(1.1rem, 4vw, 1.8rem);
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(0,200,255,0.3);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--muted);
+    font-size: 0.75rem;
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  #app {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 40px;
+  }
+
+  /* MENU */
+  #menu {
+    text-align: center;
+    padding: 40px 0;
+  }
+
+  .menu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 36px 28px;
+    margin-bottom: 20px;
+  }
+
+  .menu-card h2 {
+    font-family: 'Orbitron', monospace;
+    color: var(--accent);
+    font-size: 1rem;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .mode-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 12px;
+    color: var(--text);
+    cursor: pointer;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    text-align: center;
+  }
+
+  .mode-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mode-btn.active {
+    background: rgba(0,200,255,0.1);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(0,200,255,0.15);
+  }
+
+  .mode-btn .icon { font-size: 1.5rem; display: block; margin-bottom: 6px; }
+  .mode-btn .label { font-weight: 600; display: block; }
+  .mode-btn .desc { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+  .qty-selector {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin: 16px 0;
+  }
+
+  .qty-selector label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .qty-selector select {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    padding: 8px 14px;
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+    cursor: pointer;
+    outline: none;
+  }
+
+  .qty-selector select:focus { border-color: var(--accent); }
+
+  .start-btn {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    border-radius: var(--radius);
+    color: #000;
+    font-family: 'Orbitron', monospace;
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 14px 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    width: 100%;
+    margin-top: 8px;
+  }
+
+  .start-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0,200,255,0.3);
+  }
+
+  /* QUIZ */
+  #quiz { display: none; }
+
+  .progress-bar-wrap {
+    background: var(--surface);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    box-shadow: 0 0 8px rgba(0,200,255,0.4);
+  }
+
+  .quiz-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .quiz-meta .qnum {
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+
+  .score-live {
+    display: flex;
+    gap: 14px;
+  }
+
+  .score-live span { display: flex; align-items: center; gap: 4px; }
+  .score-live .c { color: var(--correct); }
+  .score-live .w { color: var(--wrong); }
+
+  .question-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 22px;
+    margin-bottom: 16px;
+    position: relative;
+    animation: fadeSlide 0.3s ease;
+  }
+
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .q-number-tag {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+  }
+
+  .question-text {
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .option-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    text-align: left;
+    color: var(--text);
+    font-family: 'Exo 2', sans-serif;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    transition: all 0.15s;
+    width: 100%;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: rgba(0,200,255,0.05);
+  }
+
+  .option-btn .letter {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--muted);
+    min-width: 22px;
+    height: 22px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+    flex-shrink: 0;
+    transition: all 0.15s;
+  }
+
+  .option-btn:hover:not(:disabled) .letter {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .option-btn.correct {
+    background: rgba(0,230,118,0.1);
+    border-color: var(--correct);
+    color: var(--correct);
+  }
+
+  .option-btn.correct .letter {
+    background: var(--correct);
+    border-color: var(--correct);
+    color: #000;
+  }
+
+  .option-btn.wrong {
+    background: rgba(255,71,87,0.1);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+
+  .option-btn.wrong .letter {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+
+  .option-btn:disabled { cursor: not-allowed; }
+
+  .feedback-box {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    animation: fadeSlide 0.2s ease;
+  }
+
+  .feedback-box.ok {
+    background: rgba(0,230,118,0.08);
+    border: 1px solid rgba(0,230,118,0.3);
+    color: var(--correct);
+    display: block;
+  }
+
+  .feedback-box.fail {
+    background: rgba(255,71,87,0.08);
+    border: 1px solid rgba(255,71,87,0.3);
+    color: var(--wrong);
+    display: block;
+  }
+
+  .next-btn {
+    background: var(--card);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    color: var(--accent);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 12px 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+    display: none;
+    width: 100%;
+    margin-top: 14px;
+  }
+
+  .next-btn:hover {
+    background: var(--accent);
+    color: #000;
+  }
+
+  /* RESULTS */
+  #results { display: none; }
+
+  .result-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .result-icon { font-size: 3.5rem; margin-bottom: 12px; }
+
+  .result-score {
+    font-family: 'Orbitron', monospace;
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 8px 0;
+  }
+
+  .result-score.excelente { color: var(--correct); text-shadow: 0 0 20px rgba(0,230,118,0.4); }
+  .result-score.bien { color: var(--gold); text-shadow: 0 0 20px rgba(255,215,0,0.3); }
+  .result-score.regular { color: var(--accent); }
+  .result-score.malo { color: var(--wrong); }
+
+  .result-label {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+  }
+
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin: 20px 0;
+    flex-wrap: wrap;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    min-width: 90px;
+  }
+
+  .stat-box .val {
+    font-family: 'Orbitron', monospace;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .stat-box .lbl {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+    margin-top: 4px;
+  }
+
+  .stat-box.c .val { color: var(--correct); }
+  .stat-box.w .val { color: var(--wrong); }
+  .stat-box.p .val { color: var(--accent); }
+
+  .result-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .action-btn {
+    padding: 13px;
+    border-radius: var(--radius);
+    font-family: 'Orbitron', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-weight: 700;
+    text-transform: uppercase;
+    transition: all 0.2s;
+    border: 1px solid var(--border);
+  }
+
+  .action-btn.primary {
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none;
+    color: #000;
+  }
+
+  .action-btn.primary:hover { box-shadow: 0 4px 16px rgba(0,200,255,0.3); }
+
+  .action-btn.secondary {
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .action-btn.secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* REVIEW */
+  .review-header {
+    font-family: 'Orbitron', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+    padding-top: 4px;
+  }
+
+  .review-item {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--border);
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+
+  .review-item.ok { border-left-color: var(--correct); }
+  .review-item.fail { border-left-color: var(--wrong); }
+
+  .review-item .ri-q { color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+  .review-item .ri-answer { margin-top: 6px; font-size: 0.82rem; }
+  .review-item .ri-correct { color: var(--correct); }
+  .review-item .ri-wrong { color: var(--wrong); }
+
+  /* Mode: estudio vs examen */
+  .mode-tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .result-actions { grid-template-columns: 1fr; }
+    .stats-row { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-icon">⚓</div>
+  <h1>Cuestionario de Marinería</h1>
+  <div class="subtitle">▸ SISTEMA DE PREPARACIÓN PARA EXAMEN ◂</div>
+</header>
+
+<div id="app">
+
+  <!-- MENÚ PRINCIPAL -->
+  <div id="menu">
+    <div class="menu-card">
+      <h2>⚙ Configurar Sesión</h2>
+
+      <div style="text-align:left; margin-bottom: 14px;">
+        <div style="font-family: 'Share Tech Mono', monospace; font-size: 0.75rem; color: var(--muted); margin-bottom: 10px; letter-spacing: 1px;">MODO DE ESTUDIO</div>
+        <div class="mode-grid">
+          <button class="mode-btn active" onclick="setMode('estudio', this)">
+            <span class="icon">📖</span>
+            <span class="label">Estudio</span>
+            <span class="desc">Ver respuesta correcta al responder</span>
+          </button>
+          <button class="mode-btn" onclick="setMode('examen', this)">
+            <span class="icon">📋</span>
+            <span class="label">Examen</span>
+            <span class="desc">Sin retroalimentación inmediata</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="qty-selector">
+        <label>PREGUNTAS:</label>
+        <select id="qtySelect">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="30">30</option>
+          <option value="50">50</option>
+          <option value="all">Todas (80)</option>
+        </select>
+      </div>
+
+      <button class="start-btn" onclick="startQuiz()">▶ INICIAR</button>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="quiz">
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progressBar" style="width:0%"></div>
+    </div>
+    <div class="quiz-meta">
+      <span class="qnum" id="qCounter">1 / 20</span>
+      <div class="score-live">
+        <span class="c">✓ <span id="scoreC">0</span></span>
+        <span class="w">✗ <span id="scoreW">0</span></span>
+      </div>
+      <span class="mode-tag"><span class="mode-dot"></span><span id="modeLabel">ESTUDIO</span></span>
+    </div>
+    <div id="questionArea"></div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="results">
+    <div class="result-card">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <div class="result-score" id="resultScore">0%</div>
+      <div class="result-label" id="resultLabel">RESULTADO</div>
+      <div class="stats-row">
+        <div class="stat-box p">
+          <div class="val" id="resTotal">0</div>
+          <div class="lbl">TOTAL</div>
+        </div>
+        <div class="stat-box c">
+          <div class="val" id="resCorrect">0</div>
+          <div class="lbl">CORRECTAS</div>
+        </div>
+        <div class="stat-box w">
+          <div class="val" id="resWrong">0</div>
+          <div class="lbl">INCORRECTAS</div>
+        </div>
+      </div>
+      <div class="result-actions">
+        <button class="action-btn primary" onclick="startQuiz()">↺ REPETIR</button>
+        <button class="action-btn secondary" onclick="goMenu()">⌂ MENÚ</button>
+      </div>
+    </div>
+    <div id="reviewSection"></div>
+  </div>
+
+</div>
+
+<script>
+const PREGUNTAS = [
+  {id:1,p:"Durante la preparación de un buque con 24 horas de anticipación, ¿qué tipo de pruebas se deben realizar?",ops:["Pruebas de navegación y radar solamente","Pruebas en pasivo de maquinarias, propulsores, servomotor, generadores y bombas de achique","Pruebas de combustible y lubricantes únicamente","Pruebas de anclas y cabrestantes exclusivamente"],c:1},
+  {id:2,p:"¿Quién es normalmente responsable de los equipos hidráulicos sobre cubierta, como cabrestantes, grúas y winches?",ops:["El ingeniero de guardia","El personal de cocina","El contramaestre y personal de cubierta","El capitán exclusivamente"],c:2},
+  {id:7,p:"¿Qué es el \"cambio de corriente\" cuando un buque pasa mucho tiempo en puerto?",ops:["Cambiar el sentido de la corriente marina","Conectar un cable grueso (boa) al muelle para recibir electricidad desde tierra","Invertir la polaridad de las baterías del buque","Modificar la ruta de navegación por razones de marea"],c:1},
+  {id:8,p:"¿Qué es una \"cédula de emergencia o cédula de zafarrancho\" en un buque?",ops:["Un documento legal que autoriza al capitán a abandonar el barco","Una lista de distribución que asigna a cada personal tareas en diferentes emergencias","Un carnet de identidad para situaciones críticas","Un permiso para operar radioteléfono en caso de peligro"],c:1},
+  {id:9,p:"En caso de incendio, ¿qué se debe hacer primero?",ops:["Intentar controlarlo con extintor si es un conato","Correr a cambiarse el traje de bombero","Llamar inmediatamente al puente y luego actuar","Activar la alarma y luego evaluar"],c:0},
+  {id:10,p:"¿Qué significa \"conato\" de incendio en el lenguaje marinero?",ops:["Incendio fuera de control que requiere abandono","Incendio que está empezando, en fase inicial","Incendio que ya ha sido extinguido por completo","Incendio en la sala de máquinas únicamente"],c:1},
+  {id:11,p:"¿Cómo se pueden transmitir los incendios a otros compartimentos?",ops:["Solo por contacto directo con las llamas","Por conducción de calor a través del mamparo","Exclusivamente por radiación infrarroja","Mediante el sistema de ventilación apagado"],c:1},
+  {id:13,p:"¿Cuál es la función del \"grupo de reparación por remoción de escombros\" después de controlar un incendio?",ops:["Reparar los equipos electrónicos dañados","Remover el material quemado y verificar que no haya brasas encendidas (guardia de reencendido)","Pintar las áreas afectadas","Cambiar los filtros de aire"],c:1},
+  {id:14,p:"En una inundación, ¿qué hace el \"grupo de apuntalamiento\"?",ops:["Refuerza el sistema eléctrico","Coloca puntales de madera y sellos para detener la entrada de agua","Opera las bombas de sentina a máxima capacidad","Evacua a los pasajeros hacia cubierta"],c:1},
+  {id:15,p:"¿Qué se debe hacer primero cuando se detecta una inundación?",ops:["Prender las bombas de achique inmediatamente","Cerrar todas las escotillas y luego apuntalar","Correr a buscar el kit de apuntalamiento y dirigirse al punto de ingreso de agua","Llamar al capitán y esperar instrucciones"],c:2},
+  {id:16,p:"En una tubería de aire, ¿qué equipo se puede conectar para combatir incendios?",ops:["Mangueras de agua dulce","Bombas de dióxido de carbono (CO2)","Sistemas de combustible","Cables de conexión a tierra"],c:1},
+  {id:17,p:"¿Qué maniobra de giro se utiliza para rescatar a un hombre al agua?",ops:["Maniobra de Anderson","Maniobra de Williamson","Maniobra de Scharnow","Giro de 180 grados simple"],c:1},
+  {id:18,p:"Si una persona cae al agua y no se le pierde de vista, ¿qué acción es crítica?",ops:["Tirarse inmediatamente al agua para ayudarle","Avisar al puente y mantener contacto visual constante","Lanzar una balsa salvavidas","Encender todas las luces de navegación"],c:1},
+  {id:19,p:"¿Qué es un \"chinguillo\" en el rescate de un hombre al agua?",ops:["Un tipo de silbato de alta potencia","Una red o malla similar a una rejilla para subir a la persona","Un reflector portátil","Una bengala de humo naranja"],c:1},
+  {id:20,p:"¿Qué debe hacer la persona que va a auxiliar a un náufrago en el agua para evitar ser golpeado por él en su desesperación?",ops:["Sujetarlo fuertemente de los brazos","Golpearlo primero para aturdirlo","Acercarse por la espalda y mantener distancia hasta que se calme","Lanzarle un cabo y jalarlo sin acercarse"],c:2},
+  {id:21,p:"¿Quién tiene la autoridad para dar la orden de \"abandono\"?",ops:["El primer oficial","El contramaestre","Únicamente el capitán del buque","El jefe de máquinas"],c:2},
+  {id:22,p:"¿Cuál es la señal acústica internacional para ordenar el abandono del buque?",ops:["Siete o más pitadas cortas seguidas","Una larga continua","Seis o más pitadas cortas seguidas de una larga","Tres cortas y tres largas"],c:2},
+  {id:23,p:"¿Los números impares corresponden a qué costado del buque para las balsas?",ops:["Babor (izquierdo)","Estribor (derecho)","Proa","Popa"],c:1},
+  {id:24,p:"Además de radio de comunicaciones, ¿qué otro elemento se debe llevar a la balsa salvavidas?",ops:["Un espejo de señales","Un GPS portátil","Un botiquín","Todas las anteriores"],c:3},
+  {id:25,p:"¿Por qué no se recomienda beber toda el agua de una vez en una balsa?",ops:["Porque el agua puede estar salada","Porque luego se pedirá más y no habrá, hay que racionarla","Porque el agua de la balsa está contaminada con combustible","Porque hay que hervirla primero"],c:1},
+  {id:26,p:"En una situación extrema de supervivencia en el mar sin comida, ¿qué alternativa no convencional se puede ingerir?",ops:["Coral molido","El cuero de las botas de seguridad","Algas marinas crudas","Plástico del chaleco"],c:1},
+  {id:29,p:"¿Para qué sirve llevar un cabo (cuerda) en la balsa?",ops:["Para pescar","Para amarrarse entre los náufragos y no separarse","Para atar la balsa a un arrecife","Para hacer un torniquete"],c:1},
+  {id:31,p:"¿Qué se debe hacer inmediatamente después de que la persona rescatada está en cubierta?",ops:["Darle de beber agua","Hacerle un chequeo general e inmovilización si tiene lesiones","Llevarlo a la sala de máquinas a calentarse","Interrogarlo sobre el accidente"],c:1},
+  {id:32,p:"¿Qué es el \"plan de mantenimiento de la obra viva\"?",ops:["El mantenimiento de la superestructura del buque","El mantenimiento de la parte del casco que está por debajo de la línea de flotación, en contacto con el agua","El mantenimiento de los motores auxiliares","El mantenimiento de los equipos de cocina"],c:1},
+  {id:33,p:"Antes de entrar a un tanque para mantenimiento, ¿qué proceso es obligatorio?",ops:["Llenarlo de agua para eliminar gases","Desgasificación y medición de gases con un detector","Pintarlo con anticorrosivo","Sacar todo el combustible y dejar secar 24 horas"],c:1},
+  {id:34,p:"¿Qué nivel de gases en un compartimento permite ingresar sin máscara?",ops:["0% de gases inflamables","16% o menos de oxígeno","21% de oxígeno","Sin presencia de H2S"],c:2},
+  {id:35,p:"¿Qué son los ánodos de sacrificio y cuál es su función?",ops:["Señales de emergencia que se activan con el agua","Dispositivos para medir la corrosión","Elementos hechos de magnesio, aluminio o zinc que absorben la corrosión para proteger el casco","Tapones para sellar fugas"],c:2},
+  {id:36,p:"¿Qué material de ánodo se utiliza para agua dulce?",ops:["Zinc","Aluminio","Magnesio","Cobre"],c:2},
+  {id:37,p:"Si al sacar un buque del agua los ánodos de sacrificio están intactos, ¿qué indica eso?",ops:["Que son de muy buena calidad","Que no están trabajando y la corrosión está atacando la lámina del casco","Que el buque no ha estado en el agua suficiente tiempo","Que deben ser reemplazados por unos más grandes"],c:1},
+  {id:38,p:"¿Qué métodos de limpieza de casco se utilizan para la obra viva?",ops:["Chorreo con arena (sandblasting) o con agua a presión (hidroblasting)","Cepillado manual con cerdas metálicas","Láser de alta potencia","Baños químicos de inmersión"],c:0},
+  {id:39,p:"¿Cuál es la diferencia entre la granalla y la arena para el chorreado abrasivo?",ops:["La granalla es más fina y se puede reutilizar, mientras que la arena se fractura","La arena es más cara que la granalla","La granalla es solo para barcos militares","La arena produce menos contaminación"],c:0},
+  {id:40,p:"¿Qué es la pintura antiincrustante (antifouling)?",ops:["Pintura que repele el agua","Pintura que evita la adherencia de organismos marinos como caracoles y algas","Pintura que refleja el sonar","Pintura que aumenta la velocidad del buque"],c:1},
+  {id:41,p:"¿Por qué tradicionalmente la pintura antiincrustante era de color rojo?",ops:["Porque el rojo es el color más visible bajo el agua","Porque contenía compuestos de cobre o cloro que le daban ese tono","Por regulación internacional obligatoria","Por tradición histórica sin razón técnica"],c:1},
+  {id:42,p:"¿Cada cuántos años se realiza una reparación mayor (dique) en buques de la Armada?",ops:["Cada 2 años","Cada 5 años","Cada 10 años","Cada año"],c:1},
+  {id:43,p:"¿Qué se debe verificar antes de subir un buque a dique?",ops:["Que la quilla esté nivelada y se coloquen cuñas para nivelar","Que la tripulación tenga vacaciones","Que los tanques estén llenos de combustible","Que las anclas estén desmontadas"],c:0},
+  {id:45,p:"Si se quiere conservar una pintura ¿Qué se debe hacer con el sobrante después de mezclar el catalizador?",ops:["Botarla en el mar ya que es biodegradable","Guardarla en la nevera para que no se seque","Devolverla al proveedor","Diluirla con agua y guardarla"],c:1},
+  {id:46,p:"¿Dónde se recomienda almacenar los botes de pintura a bordo para evitar riesgos de incendio?",ops:["En el puente de navegación","En un lugar alejado de fuentes de calor y con extractores, cerca de un mamparo que no sea de sala de máquinas","En el camarote del capitán","En la cámara frigorífica de alimentos"],c:1},
+  {id:47,p:"¿Qué tipo de madera fina tiene su propia protección natural?",ops:["Roble","Pino","Teca","Caoba"],c:2},
+  {id:48,p:"¿Con qué frecuencia se recomienda una inspección anual de la obra viva mediante buzos?",ops:["Cada mes","Cada año","Cada 5 años","Solo cuando hay averías"],c:1},
+  {id:49,p:"En un abandono, ¿qué se debe hacer antes de lanzar las balsas?",ops:["Revisar que el personal tenga su chaleco puesto","Verificar que el bote o balsa esté trincado (amarrado) y listo, pero liberar trincas antes de que el buque se hunda","Comer todo lo que se pueda","Apagar los motores principales"],c:1},
+  {id:50,p:"¿Qué rol tiene el cocinero en el abandono?",ops:["Ninguno, solo se ocupa de la cocina","Llevar provisiones (enlatados, agua) a la balsa","Manejar el radio de comunicaciones","Pilotar el bote de rescate"],c:1},
+  {id:51,p:"¿Qué es la \"frontera de fuego\" en un incendio?",ops:["El lugar donde se guardan las mangueras","La línea de personal que impide que el fuego se propague a otros compartimentos, retirando materiales inflamables","El área donde se concentra el humo","La zona de seguridad para la tripulación"],c:1},
+  {id:52,p:"¿Cuál es la diferencia entre \"incendio controlado\" e \"incendio bajo control\"?",ops:["Controlado significa apagado, bajo control significa que está reduciéndose","Son sinónimos","Bajo control es cuando no se propaga, controlado es cuando se ha extinguido totalmente","No hay diferencia operativa"],c:0},
+  {id:53,p:"En la \"guardia de reencendido\", ¿qué hace el personal?",ops:["Vigila que no haya brasas que puedan reiniciar el incendio","Repara los equipos dañados por el fuego","Ventila el área afectada","Limpia el hollín de las paredes"],c:0},
+  {id:54,p:"¿Qué es un \"zafarrancho\" en el contexto naval?",ops:["Una herramienta para abrir latas","Una simulación de emergencia o problema en la embarcación","Un tipo de nudo marinero","Un dispositivo de señalización"],c:1},
+  {id:55,p:"¿Quién elabora normalmente la lista de distribución de emergencia (cédula de emergencia)?",ops:["El capitán","El primer oficial con aprobación del capitán","El jefe de máquinas","El contramaestre"],c:1},
+  {id:68,p:"¿Qué se debe hacer con el aro salvavidas al detectar un hombre al agua?",ops:["Lanzarlo lo más cerca posible del náufrago","Guardarlo para emergencias mayores","Sujetarlo con una línea (lifeline) y lanzarlo","Atarlo a la borda"],c:2},
+  {id:69,p:"En el rescate con helicóptero, ¿qué peligro existe si la camilla no está bien amarrada?",ops:["Que se caiga al mar","Que la persona comience a girar sin control (efecto \"helicóptero\")","Que se choque con el rotor","Que se electrocute"],c:1},
+  {id:71,p:"¿Qué es la \"calibración de láminas\" que se hace en dique seco?",ops:["Medir el espesor del casco con un equipo para determinar qué partes cambiar","Pintar el casco","Alinear el timón","Revisar las soldaduras"],c:0},
+  {id:72,p:"¿Qué cadencia se utiliza para los puntos de medición de espesores?",ops:["Cada 10 cm","Cada 30 cm","Cada 50 cm","Cada 1 metro"],c:1},
+  {id:74,p:"¿Por qué no se recomienda comer arroz en una balsa de supervivencia?",ops:["Porque es difícil de cocinar","Porque deshidrata al cuerpo","Porque ocupa mucho espacio","Porque atrae tiburones"],c:1},
+  {id:75,p:"¿Qué es la \"obra muerta\" del buque (por oposición a obra viva)?",ops:["La parte del casco que está siempre por encima del agua","Los motores fuera de servicio","La carga inerte","Los tanques vacíos"],c:0},
+  {id:76,p:"¿Qué son los \"puntales\" utilizados por el grupo de apuntalamiento en inundaciones?",ops:["Pistones de madera o metálicos para reforzar mamparos","Herramientas para cortar chapas","Baldes para achicar agua","Cuñas para sellar fugas"],c:0},
+  {id:77,p:"¿Qué debe hacer el vigía cuando alguien cae al agua durante la noche?",ops:["Prender un reflector y realizar maniobras de búsqueda cuadrática","Lanzar bengalas sin orden","Tirarse al agua","Ignorar porque no se ve"],c:0},
+  {id:79,p:"¿Qué significa \"adrizado\" en el contexto de un buque?",ops:["Que el buque no tiene escora, está nivelado","Que el buque está escorado hacia estribor","Que el buque tiene carga suelta","Que el buque está en dique seco"],c:0},
+  {id:82,p:"¿Por qué los buques mercantes no suelen hacer el mantenimiento de cadena y ancla navegando?",ops:["Porque es muy peligroso","Porque el tiempo en muelle es corto y no alcanza, aunque se puede hacer en fondeadero","Porque requiere dique seco","Porque lo hace el astillero"],c:1},
+  {id:87,p:"¿Qué precaución se debe tomar al mezclar pintura con catalizador?",ops:["No dejar la etiqueta visible","Sellar bien el envase y guardarlo en lugar fresco, no mezclar catalizadores diferentes","Tirar lo que sobre al mar","Dejarlo al sol para que seque"],c:1},
+  {id:88,p:"¿Qué es el \"cabo de vida\" en las balsas?",ops:["Una línea que rodea la balsa para sujetarse","Un cabo para pescar","La driza de la vela","El cabo que se usa para lanzar el aro salvavidas"],c:0},
+  {id:89,p:"¿Qué es la \"caja de mar\"?",ops:["La toma de agua de mar del buque para refrigeración o sistemas","Un compartimento para pescado","Un tanque de lastre","La sentina"],c:0},
+  {id:92,p:"¿Con qué frecuencia se realizan las inspecciones intermedias y las mayores según los certificados?",ops:["Las mayores cada 5 años, las intermedias cada 2.5 años","Las mayores cada 10 años","No se especifica","Las intermedias cada año"],c:0},
+  {id:94,p:"¿Qué es un \"grillete\" y qué función tiene un \"contrete\"?",ops:["Un tipo de soldadura; la piscita es un pasador","Un eslabón de unión; el contrete es un perno o pasador que evita la deformación","Una polea","Un tipo de cuerda"],c:1},
+  {id:95,p:"¿Qué sucede si se tiene una hélice doblada por impacto con un tronco?",ops:["Genera vibraciones que pueden descalibrar el eje y causar daños mayores","No afecta al buque","Mejora la eficiencia","Solo afecta estéticamente"],c:0},
+  {id:96,p:"¿Qué es el \"EPP\" en mantenimiento?",ops:["Equipo de Protección Personal","Estación de Pintura Portátil","Elemento de Primera Prioridad","Extintor Portátil Permanente"],c:0},
+  {id:98,p:"¿Cuál es el propósito de la \"guardia de puente\" después de un incendio?",ops:["Vigilar que el fuego no se reactive","Reparar el puente","Limpiar la sala de control","Actualizar los mapas"],c:0},
+  {id:104,p:"¿Qué es un \"bichero\"?",ops:["Una pértiga con gancho para maniobras de amarre o rescate","Un tipo de bote","Una herramienta de cocina","Un nudo"],c:0},
+  {id:107,p:"¿Qué precaución se debe tener al usar un extintor en un incendio eléctrico?",ops:["Desenergizar el circuito antes de aplicar","Usar agua","Usar espuma","No usar extintor"],c:0},
+  {id:108,p:"¿Qué es el \"mamparo\"?",ops:["Un tabique o pared estanca dentro del buque","Un tipo de ancla","Un cabo","El timón"],c:0},
+  {id:109,p:"¿Qué son las \"cuñas\" para nivelar el buque en dique seco?",ops:["Bloques de madera o material que se colocan entre el casco y los rieles para nivelar","Herramientas de corte","Partes del motor","Elementos de sujeción de la hélice"],c:0},
+  {id:110,p:"¿Qué organismo certifica las inspecciones de clase?",ops:["Sociedades de clasificación (ej. Lloyd's, Bureau Veritas)","La Armada","La Capitanía de Puerto","El constructor del buque"],c:0},
+  {id:112,p:"¿Qué significa \"escorado\"?",ops:["Inclinado a un lado","Nivelado","Con proa hacia arriba","Con popa hundida"],c:0},
+  {id:113,p:"¿Qué es un \"tanque de sentina\"?",ops:["Tanque donde se acumulan las filtraciones de agua y aceite en la parte baja del buque","Tanque de combustible","Tanque de agua dulce","Tanque de lastre"],c:0},
+  {id:114,p:"¿Qué hace la \"planta de tratamiento de aguas residuales\"?",ops:["Reduce la contaminación de las aguas servidas antes de su descarga","Produce agua potable","Trata el lastre","Limpia el combustible"],c:0},
+  {id:115,p:"¿Cuál es la diferencia entre un \"bote salvavidas\" y una \"balsa\"?",ops:["El bote es rígido y puede ser propulsado; la balsa es inflable y sin motor","Son lo mismo","La balsa es más grande","El bote es solo para la tripulación"],c:0},
+  {id:118,p:"¿Qué es un \"hidrante\"?",ops:["Válvula de toma de agua para las mangueras contra incendios","Un tipo de bomba","Un medidor de presión","Una boquilla"],c:0},
+  {id:119,p:"¿Qué es el \"traje de bombero\" o \"traje contra incendios\"?",ops:["Equipo de protección térmica y respiratoria autónoma para ingresar a zonas con fuego","Un chaleco reflectivo","Un impermeable","Un overol de trabajo"],c:0},
+  {id:120,p:"¿Qué función tiene el \"ayudante de manguera\"?",ops:["Desenredar la manguera y ayudar a manejar la presión","Operar el extintor","Comunicarse con el puente","Buscar agua"],c:0},
+  {id:121,p:"¿Qué es una \"granalla\" en el mantenimiento del casco?",ops:["Partículas metálicas o minerales reutilizables para chorreado abrasivo","Un tipo de pintura","Una herramienta manual","Un producto químico"],c:0},
+  {id:122,p:"¿Por qué la granalla es preferible a la arena por razones ambientales?",ops:["Porque no genera polución (se reutiliza) y la arena sí contamina","Porque es más barata","Porque es más suave","Porque no requiere equipo especial"],c:0},
+  {id:124,p:"¿Qué es la \"quilla\"?",ops:["La viga longitudinal central en la parte baja del casco que da resistencia","El timón","La hélice","La proa"],c:0},
+  {id:128,p:"¿Qué es un \"dique seco\"?",ops:["Una instalación donde se saca el buque del agua para reparaciones del casco","Un tipo de bote","Un tanque de combustible","Un sistema de anclaje"],c:0},
+  {id:129,p:"¿Qué es la \"línea de flotación\"?",ops:["La línea que marca el límite entre la obra viva y la obra muerta","El cordón de amarre","El cable de tierra","La antena de radio"],c:0},
+  {id:130,p:"¿Qué es \"lastrar\" un buque?",ops:["Tomar agua en tanques para darle peso y estabilidad","Soltar lastre","Cargar combustible","Descargar la mercancía"],c:0},
+  {id:132,p:"¿Qué es una \"bengala de humo\"?",ops:["Un dispositivo de señalización diurna que emite humo coloreado","Un extintor","Un tipo de comida","Una linterna"],c:0},
+  {id:133,p:"¿Qué es el \"EPIRB\"?",ops:["Una baliza de emergencia que transmite señal satelital de socorro","Un tipo de balsa","Un chaleco","Una antena de radio"],c:0},
+  {id:134,p:"¿Qué es el \"SART\"?",ops:["Un transpondedor de búsqueda y rescate para radar","Un tipo de bote","Una señal de humo","Un botiquín"],c:0},
+  {id:135,p:"¿Qué significa \"abandono\" en términos navales?",ops:["Dejar el buque porque es insalvable","Cambiar de capitán","Hacer una maniobra de atraque","Revisar la carga"],c:0},
+  {id:137,p:"¿Qué es el \"efecto de succión\" entre buques?",ops:["La atracción hidrodinámica que puede hacer que dos buques choquen","La succión de las bombas","El viento","La fuerza del motor"],c:0},
+  {id:143,p:"¿Qué es un \"winche\"?",ops:["Un cabrestante o maquinaria para izar cargas","Una bomba","Un tipo de motor","Un ancla"],c:0},
+  {id:144,p:"¿Qué es un \"malacate\"?",ops:["Sinónimo de winche o cabrestante para arrastre","Un tipo de bote","Una herramienta de medición","Un nudo"],c:0},
+  {id:145,p:"¿Qué es el \"pescante\" de un bote salvavidas?",ops:["La grúa o brazo mecánico que permite arriar el bote","El motor del bote","El remo","El ancla del bote"],c:0},
+  {id:182,p:"¿Qué función tiene el cobre en la pintura antifolio?",ops:["Es un metal tóxico para organismos marinos, usado en pinturas antiincrustantes","Un pigmento decorativo","Un disolvente","Un catalizador"],c:0}
+];
+
+const LETRAS = ['A','B','C','D'];
+let mode = 'estudio';
+let session = [];
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+let reviewLog = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function setMode(m, btn) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function startQuiz() {
+  const sel = document.getElementById('qtySelect').value;
+  const shuffled = shuffle(PREGUNTAS);
+  const qty = sel === 'all' ? shuffled.length : Math.min(parseInt(sel), shuffled.length);
+  
+  // Build session: each question with shuffled options
+  session = shuffled.slice(0, qty).map(q => {
+    const indices = shuffle([0,1,2,3]);
+    const newOps = indices.map(i => q.ops[i]);
+    const newCorrect = indices.indexOf(q.c);
+    return { ...q, shuffledOps: newOps, shuffledCorrect: newCorrect };
+  });
+
+  current = 0; correct = 0; wrong = 0; answered = false; reviewLog = [];
+
+  document.getElementById('menu').style.display = 'none';
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'block';
+  document.getElementById('modeLabel').textContent = mode === 'estudio' ? 'ESTUDIO' : 'EXAMEN';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = session[current];
+  const total = session.length;
+  answered = false;
+
+  document.getElementById('progressBar').style.width = (current/total*100) + '%';
+  document.getElementById('qCounter').textContent = `${current+1} / ${total}`;
+  document.getElementById('scoreC').textContent = correct;
+  document.getElementById('scoreW').textContent = wrong;
+
+  const area = document.getElementById('questionArea');
+  area.innerHTML = '';
+
+  const card = document.createElement('div');
+  card.className = 'question-card';
+  card.innerHTML = `
+    <div class="q-number-tag">PREGUNTA ${current+1} DE ${total}</div>
+    <div class="question-text">${q.p}</div>
+    <div class="options-list" id="optsList"></div>
+    <div class="feedback-box" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+      ${current === total-1 ? 'VER RESULTADOS ▶' : 'SIGUIENTE ▶'}
+    </button>
+  `;
+  area.appendChild(card);
+
+  const list = document.getElementById('optsList');
+  q.shuffledOps.forEach((op, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="letter">${LETRAS[i]}</span><span>${op}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    list.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx) {
+  if (answered) return;
+  answered = true;
+  const q = session[current];
+  const isCorrect = idx === q.shuffledCorrect;
+  const btns = document.querySelectorAll('.option-btn');
+
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.shuffledCorrect) btn.classList.add('correct');
+    else if (i === idx && !isCorrect) btn.classList.add('wrong');
+  });
+
+  if (isCorrect) correct++;
+  else wrong++;
+
+  document.getElementById('scoreC').textContent = correct;
+  document.getElementById('scoreW').textContent = wrong;
+
+  if (mode === 'estudio') {
+    const fb = document.getElementById('feedback');
+    if (isCorrect) {
+      fb.className = 'feedback-box ok';
+      fb.textContent = '✓ ¡Correcto!';
+    } else {
+      fb.className = 'feedback-box fail';
+      fb.textContent = `✗ Incorrecto. La respuesta correcta es: ${q.shuffledOps[q.shuffledCorrect]}`;
+    }
+  }
+
+  reviewLog.push({ q: q.p, correct: q.shuffledOps[q.shuffledCorrect], chosen: q.shuffledOps[idx], ok: isCorrect });
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function nextQuestion() {
+  current++;
+  if (current >= session.length) {
+    showResults();
+  } else {
+    renderQuestion();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+
+  const total = session.length;
+  const pct = Math.round(correct/total*100);
+
+  let icon, label, cls;
+  if (pct >= 90) { icon='🏆'; label='EXCELENTE'; cls='excelente'; }
+  else if (pct >= 70) { icon='⭐'; label='BIEN HECHO'; cls='bien'; }
+  else if (pct >= 50) { icon='⚓'; label='APROBADO'; cls='regular'; }
+  else { icon='📚'; label='NECESITA REPASAR'; cls='malo'; }
+
+  document.getElementById('resultIcon').textContent = icon;
+  document.getElementById('resultScore').textContent = pct + '%';
+  document.getElementById('resultScore').className = 'result-score ' + cls;
+  document.getElementById('resultLabel').textContent = label;
+  document.getElementById('resTotal').textContent = total;
+  document.getElementById('resCorrect').textContent = correct;
+  document.getElementById('resWrong').textContent = wrong;
+
+  const rev = document.getElementById('reviewSection');
+  rev.innerHTML = `<div class="review-header">▸ REVISIÓN DE RESPUESTAS</div>`;
+  reviewLog.forEach((r, i) => {
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (r.ok ? 'ok' : 'fail');
+    div.innerHTML = `
+      <div class="ri-q">${i+1}. ${r.q}</div>
+      ${r.ok
+        ? `<div class="ri-answer ri-correct">✓ ${r.chosen}</div>`
+        : `<div class="ri-answer ri-wrong">✗ Tu respuesta: ${r.chosen}</div>
+           <div class="ri-answer ri-correct">✓ Correcta: ${r.correct}</div>`}
+    `;
+    rev.appendChild(div);
+  });
+}
+
+function goMenu() {
+  document.getElementById('results').style.display = 'none';
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('menu').style.display = 'block';
+}
+</script>
+</body>
+</html>
